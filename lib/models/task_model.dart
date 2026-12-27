@@ -130,6 +130,9 @@ const List<String> _shortMonths = [
 
 String getShortsDayName(DateTime d) => _shortDays[d.weekday - 1];
 
+String formatFullDate(DateTime d) =>
+    '${_fullDays[d.weekday - 1]}, ${d.day} ${_shortMonths[d.month - 1]}';
+
 String formatShortDate(DateTime d) {
   final target = dateOnly(d);
   final today = dateOnly(DateTime.now());
