@@ -41,10 +41,160 @@ class ScheduleScreen extends StatelessWidget {
           });
 
     return SafeArea(
-        bottom: false,
-        child: CustomScrollView(
-            slivers: [],
-        ),
+      bottom: false,
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Jadwal',
+                    style: TextStyle(
+                      color: TuntaskColors.textPrimary,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.6,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Pantau agenda harian dan tugas yang terlewat.',
+                    style: TextStyle(
+                      color: TuntaskColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    height: 82,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: days.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (context, i) {
+                        final date = days[i];
+                        final isSelected = date == normalizedSelected;
+                        final hasPending = tasks.any(
+                          (t) => !t.isDone && dateOnly(t.dueDate) == date,
+                        );
+                        return _DateTile(
+                          date: date,
+                          isSelected: isSelected,
+                          isToday: date == today,
+                          hasPending: hasPending,
+                          onTap: () => onSelectedDate(date),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (overdueTasks.isNotEmpty && normalizedSelected == today)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 10, 8),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          color: TuntaskColors.high,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Terlewat (${overdueTasks.length})',
+                          style: const TextStyle(
+                            color: TuntaskColors.high,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ...overdueTasks.map(
+                      (task) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: TaskCard(
+                          task: task,
+                          onToggle: () => onToggle(task.id),
+                          onTap: () => onEdit(task),
+                          onDelete: () => onDelete(task),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                ),
+              ),
+            ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${formatShortDate(normalizedSelected)} • ${formatFullDate(normalizedSelected)}',
+                      style: TextStyle(
+                        color: TuntaskColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => onAddForDate(normalizedSelected),
+                    style: TextButton.styleFrom(
+                      foregroundColor: TuntaskColors.primaryLight,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Tambah'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (dayTasks.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: EmptyState(
+                icon: Icons.event_available_rounded,
+                title: 'Tidak ada jadwal',
+                subtitle:
+                    'Belum ada tugas yang jatuh tempo pada ${formatFullDate(normalizedSelected)}.',
+                actionLabel: 'Buat Tugas di Tanggal Ini',
+                onAction: () => onAddForDate(normalizedSelected),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+              sliver: SliverList.separated(
+                itemCount: dayTasks.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                itemBuilder: (context, i) {
+                  final task = dayTasks[i];
+                  return TaskCard(
+                    task: task,
+                    onToggle: () => onToggle(task.id),
+                    onTap: () => onEdit(task),
+                    onDelete: () => onDelete(task),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
