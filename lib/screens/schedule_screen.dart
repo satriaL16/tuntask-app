@@ -198,3 +198,74 @@ class ScheduleScreen extends StatelessWidget {
     );
   }
 }
+
+class _DateTile extends StatelessWidget {
+  final DateTime date;
+  final bool isSelected;
+  final bool isToday;
+  final bool hasPending;
+  final VoidCallback onTap;
+
+  const _DateTile({
+    required this.date,
+    required this.isSelected,
+    required this.isToday,
+    required this.hasPending,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: 58,
+        decoration: BoxDecoration(
+          color: isSelected ? TuntaskColors.primary : TuntaskColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected
+                ? TuntaskColors.primaryLight
+                : isToday
+                    ? const Color(0x884BB8FA)
+                    : TuntaskColors.border,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              getShortsDayName(date),
+              style: TextStyle(
+                color: isSelected ? Colors.white : TuntaskColors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${date.day}',
+              style: TextStyle(
+                color: isSelected ? Colors.white: TuntaskColors.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: hasPending
+                    ? (isSelected ? Colors.white : TuntaskColors.primaryLight)
+                    : Colors.transparent,
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
